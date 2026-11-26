@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A2 Restaurant Roleplay — Interactive Formative Rubric</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Smooth transitions for interactive rubric buttons */
+    .level-btn {
+      transition: all 0.18s ease-in-out;
+    }
+
+    /* Print-friendly layout rules */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+      }
+      header {
+        position: static !important;
+        border-bottom: 2px solid #0f172a !important;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg {
+        box-shadow: none !important;
+      }
+      .border {
+        border-color: #cbd5e1 !important;
+      }
+      .bg-slate-900 {
+        background-color: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .bg-slate-800\/80, .bg-indigo-950\/70 {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .text-white, .text-slate-200, .text-slate-300 {
+        color: #0f172a !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Navigation & Live Assessment Timer -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          A2
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+              A2 Restaurant Roleplay Rubric
+            </h1>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              CEFR A2 • Formative
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">
+            Interactive Single-Point Rubric &amp; Live Classroom Feedback Tool
+          </p>
+        </div>
+      </div>
+
+      <!-- Built-in 2-Minute Speaking Timer -->
+      <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 no-print">
+        <div class="text-right mr-1">
+          <span id="timer-label" class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            Roleplay Timer
+          </span>
+          <span id="timer-display" class="font-mono text-base sm:text-lg font-bold text-slate-800">
+            02:00
+          </span>
+        </div>
+        <button
+          id="timer-toggle-btn"
+          type="button"
+          onclick="toggleTimer()"
+          class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer"
+        >
+          Start
+        </button>
+        <button
+          type="button"
+          onclick="setTimerMode(60, 'Prep Timer')"
+          title="1-Minute Review Prep"
+          class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-medium transition cursor-pointer"
+        >
+          1m Prep
+        </button>
+        <button
+          type="button"
+          onclick="setTimerMode(120, 'Roleplay Timer')"
+          title="Reset to 2 Minutes"
+          class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-medium transition cursor-pointer"
+        >
+          2m Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Section 1: Session Metadata & Learning Objective -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-5 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">
+            Single-Point Rubric • Speaking Assessment
+          </span>
+          <h2 class="text-xl font-bold text-slate-900 mt-0.5">
+            Session &amp; Pair Information
+          </h2>
+        </div>
+        <div class="flex flex-wrap gap-2 no-print">
+          <button
+            type="button"
+            onclick="toggleTaskCards()"
+            id="toggle-cards-btn"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Show Role Cards &amp; Menu</span>
+          </button>
+          <button
+            type="button"
+            onclick="loadSampleData()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+          >
+            Load Sample Evaluation
+          </button>
+        </div>
+      </div>
+
+      <!-- Metadata Inputs Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+        <div>
+          <label for="class-section" class="block text-xs font-semibold text-slate-600 mb-1">
+            Class / Section
+          </label>
+          <input
+            id="class-section"
+            type="text"
+            placeholder="e.g., 10th Grade - Group B"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label for="assessment-date" class="block text-xs font-semibold text-slate-600 mb-1">
+            Date
+          </label>
+          <input
+            id="assessment-date"
+            type="date"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label for="student-a-name" class="block text-xs font-semibold text-indigo-700 mb-1">
+            Student A (Customer)
+          </label>
+          <input
+            id="student-a-name"
+            type="text"
+            placeholder="Enter Student A's name"
+            oninput="updateStudentLabels()"
+            class="w-full rounded-xl border border-indigo-200 bg-indigo-50/30 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label for="student-b-name" class="block text-xs font-semibold text-teal-700 mb-1">
+            Student B (Server)
+          </label>
+          <input
+            id="student-b-name"
+            type="text"
+            placeholder="Enter Student B's name"
+            oninput="updateStudentLabels()"
+            class="w-full rounded-xl border border-teal-200 bg-teal-50/30 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+          />
+        </div>
+      </div>
+
+      <!-- Purpose & Learning Objective Banner -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 rounded-xl p-4 border border-slate-200/80 text-xs sm:text-sm">
+        <div>
+          <span class="font-bold text-slate-800">Assessment Purpose:</span>
+          <span class="text-slate-600">Formative Check (Low-Stakes Practice &amp; Feedback — Not for Final Grade)</span>
+        </div>
+        <div>
+          <span class="font-bold text-slate-800">Learning Objective:</span>
+          <span class="text-slate-600">Demonstrate and use CEFR A2 polite requests, offers, and food/drink vocabulary to complete a 2-minute spoken restaurant transaction.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Section: Standardized Task Instructions, Role Cards & Café Menu -->
+    <section id="task-cards-panel" class="hidden bg-white rounded-2xl border border-indigo-200 shadow-sm p-5 sm:p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">
+          Standardized Task Instructions, Role Cards &amp; Café Menu
+        </h3>
+        <button
+          type="button"
+          onclick="toggleTaskCards()"
+          class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100 cursor-pointer"
+        >
+          Hide Panel ✕
+        </button>
+      </div>
+
+      <!-- Student Directions -->
+      <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1.5">Directions for Students</p>
+        <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-700 space-y-1">
+          <li>Decide who is <strong>Student A (Customer)</strong> and who is <strong>Student B (Server)</strong>.</li>
+          <li>You have <strong>1 minute</strong> to review your role card and the Café Menu below (do not write a full script).</li>
+          <li>Perform a <strong>2-minute</strong> natural conversation in English to order a meal and pay the bill.</li>
+        </ol>
+      </div>
+
+      <!-- Role A & Role B Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4">
+          <h4 class="text-sm font-bold text-indigo-900 mb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center">A</span>
+            Role A: Customer
+          </h4>
+          <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <li>Greet the server and ask for a table or menu.</li>
+            <li>Order <strong>at least 1 food item</strong> and <strong>1 drink</strong> using polite forms (<em>I'd like..., Can/Could I have...</em>).</li>
+            <li>Ask <strong>1 simple question</strong> about an ingredient or price (<em>Does it have any...?, How much is...?</em>).</li>
+            <li>Ask for the bill/check and say goodbye.</li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl border border-teal-200 bg-teal-50/30 p-4">
+          <h4 class="text-sm font-bold text-teal-900 mb-2 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-teal-600 text-white text-xs flex items-center justify-center">B</span>
+            Role B: Server
+          </h4>
+          <ol class="list-decimal list-inside text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <li>Greet the customer politely and offer help.</li>
+            <li>Ask what the customer wants and offer an extra item (<em>Would you like...?, Anything else?</em>).</li>
+            <li>Answer the customer's question using information from the menu.</li>
+            <li>State the total price clearly and say goodbye.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Café Menu Reference -->
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">
+          Café Menu Reference (Keyword &amp; Price Prompt)
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+          <div class="bg-white p-3 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-900 block mb-1">Main Dishes</span>
+            <p class="text-slate-600">Chicken Sandwich ($6) • Veggie Burger ($5) • Cheese Pizza ($7) • Green Salad ($4)</p>
+          </div>
+          <div class="bg-white p-3 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-900 block mb-1">Drinks</span>
+            <p class="text-slate-600">Bottled Water ($1) • Orange Juice ($2) • Iced Tea ($2) • Hot Chocolate ($3)</p>
+          </div>
+          <div class="bg-white p-3 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-900 block mb-1">Desserts</span>
+            <p class="text-slate-600">Chocolate Cake ($3) • Fresh Fruit Cup ($2)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Teacher Formative Observation & Single-Point Rubric -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="mb-5">
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+          Teacher Formative Observation &amp; Scoring Rubric
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Select the performance level demonstrated by <strong>Student A (Customer)</strong> and <strong>Student B (Server)</strong> for each A2 target criterion (1 pt = Working Toward A2, 2 pts = Meets A2 Standard, 3 pts = Exceeds A2 Target) and record brief actionable notes.
+        </p>
+      </div>
+
+      <!-- Rubric Criteria Container (Rendered dynamically via JS for clean state sync) -->
+      <div id="rubric-criteria-list" class="space-y-5"></div>
+    </section>
+
+    <!-- Section 3: Live Formative Scoreboard & Action Plan -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left Column (7 cols): Formative Feedback & Next-Step Action Plan -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">
+            Formative Feedback &amp; Next-Step Action Plan
+          </h2>
+          <p class="text-xs text-slate-500">
+            Share directly with the pair after their 2-minute roleplay.
+          </p>
+        </div>
+
+        <div>
+          <label for="strengths-observed" class="block text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5">
+            Strengths Observed (What you did well)
+          </label>
+          <textarea
+            id="strengths-observed"
+            rows="3"
+            placeholder="Write specific praise on polite expressions, vocabulary, or smooth turn-taking..."
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
+          ></textarea>
+        </div>
+
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">
+            Priority Target for Next Practice (Tick 1–2)
+          </span>
+          <div id="priority-targets-list" class="space-y-2.5">
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" value="Use polite forms (I'd like / Could I have) instead of direct commands (Give me / I want)." class="priority-checkbox mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs sm:text-sm text-slate-700">
+                Use polite forms (<em>I'd like / Could I have</em>) instead of direct commands (<em>Give me / I want</em>).
+              </span>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" value="Use some / any accurately with food and drink nouns." class="priority-checkbox mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs sm:text-sm text-slate-700">
+                Use <em>some / any</em> accurately with food and drink nouns.
+              </span>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" value="Ask or answer follow-up questions (Anything else? / How much is that?)." class="priority-checkbox mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs sm:text-sm text-slate-700">
+                Ask or answer follow-up questions (<em>Anything else? / How much is that?</em>).
+              </span>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+              <input type="checkbox" value="Stay in English throughout the full 2 minutes without switching to L1." class="priority-checkbox mt-0.5 w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500" />
+              <span class="text-xs sm:text-sm text-slate-700">
+                Stay in English throughout the full 2 minutes without switching to L1.
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column (5 cols): Automated Score & Diagnostic Mastery Calculator -->
+      <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl shadow-md p-5 sm:p-6 flex flex-col justify-between space-y-5">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">
+                Live Formative Results
+              </span>
+              <h2 class="text-lg font-bold text-white">
+                Automated Score &amp; Mastery
+              </h2>
+            </div>
+            <span id="completion-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300">
+              0 / 8 Scored
+            </span>
+          </div>
+
+          <!-- Student A Score Card -->
+          <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700">
+            <div class="flex items-center justify-between mb-1">
+              <span id="summary-name-a" class="text-sm font-bold text-indigo-300">
+                Student A (Customer)
+              </span>
+              <span id="score-a-text" class="font-mono text-base font-extrabold text-white">
+                0 / 12 pts (0%)
+              </span>
+            </div>
+            <div class="w-full bg-slate-700 rounded-full h-2 mb-2 overflow-hidden">
+              <div id="bar-a" class="bg-indigo-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="status-a" class="text-xs text-slate-300">
+              Select performance levels above to calculate Student A's formative status.
+            </p>
+          </div>
+
+          <!-- Student B Score Card -->
+          <div class="bg-slate-800/80 rounded-xl p-4 border border-slate-700">
+            <div class="flex items-center justify-between mb-1">
+              <span id="summary-name-b" class="text-sm font-bold text-teal-300">
+                Student B (Server)
+              </span>
+              <span id="score-b-text" class="font-mono text-base font-extrabold text-white">
+                0 / 12 pts (0%)
+              </span>
+            </div>
+            <div class="w-full bg-slate-700 rounded-full h-2 mb-2 overflow-hidden">
+              <div id="bar-b" class="bg-teal-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="status-b" class="text-xs text-slate-300">
+              Select performance levels above to calculate Student B's formative status.
+            </p>
+          </div>
+
+          <!-- Automated Pedagogical Recommendation -->
+          <div class="bg-indigo-950/70 border border-indigo-800/70 rounded-xl p-3.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-indigo-300 mb-1">
+              Automated Formative Feedback Insight
+            </span>
+            <p id="auto-feedback-insight" class="text-xs text-slate-200 leading-relaxed">
+              Complete the rubric selections to generate targeted A2 coaching suggestions for this pair.
+            </p>
+          </div>
+        </div>
+
+        <!-- Export / Print / Reset Actions -->
+        <div class="pt-3 border-t border-slate-800 flex flex-wrap gap-2 no-print">
+          <button
+            type="button"
+            onclick="savePairToRoster()"
+            class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Save Pair to Class Database</span>
+          </button>
+          <button
+            type="button"
+            onclick="copyReportSummary()"
+            class="flex-1 min-w-[130px] py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+          >
+            Copy Summary
+          </button>
+          <button
+            type="button"
+            onclick="triggerPrintReport()"
+            class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition cursor-pointer"
+          >
+            Print / PDF
+          </button>
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="py-2.5 px-3.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-800/60 text-xs font-semibold transition cursor-pointer"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Section 4: Class Database / Saved Evaluations Log -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg font-bold text-slate-900">Class Evaluation Database</h2>
+            <span id="roster-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              0 Students Saved
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Save each evaluated pair as they present, then export the entire class roster into a single Excel-compatible CSV file.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2 no-print">
+          <button
+            type="button"
+            onclick="exportRosterGoogleDoc()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>Download for Google Docs (.doc)</span>
+          </button>
+          <button
+            type="button"
+            onclick="openInGoogleDocs()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition cursor-pointer"
+          >
+            <span>Copy &amp; Open Google Docs ↗</span>
+          </button>
+          <button
+            type="button"
+            onclick="clearAllDatabase()"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 transition cursor-pointer"
+          >
+            Clear Database
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Table Container -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[11px] tracking-wider">
+              <th class="py-3 px-3.5">#</th>
+              <th class="py-3 px-3.5">Student Name</th>
+              <th class="py-3 px-3.5">Role</th>
+              <th class="py-3 px-3.5">Score</th>
+              <th class="py-3 px-3.5">CEFR Mastery Status</th>
+              <th class="py-3 px-3.5">Priority Targets &amp; Feedback</th>
+              <th class="py-3 px-3.5 text-right no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="roster-table-body" class="divide-y divide-slate-100 bg-white">
+            <tr>
+              <td colspan="7" class="py-8 px-4 text-center text-xs text-slate-400">
+                No students saved yet. Score a pair above and click <strong>"Save Pair to Class Database"</strong> as each group finishes.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 text-center text-xs text-slate-400">
+    CEFR A2 Formative Speaking Assessment Tool • Aligned with Construct Validity &amp; Observable Scoring Descriptors
+  </footer>
+
+  <!-- Custom Reset Confirmation Modal (Replaces browser confirm()) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">Reset Assessment Form?</h3>
+      <p class="text-xs sm:text-sm text-slate-600">
+        This will clear all student names, rubric scores, observation notes, and feedback checkboxes.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          onclick="closeResetModal()"
+          class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onclick="confirmResetForm()"
+          class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer"
+        >
+          Yes, Reset All
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner (Replaces browser alert()) -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 pointer-events-none"
+  >
+    Notification message
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. RUBRIC DATA MODEL (Directly mapped from the CEFR A2 Gem Rubric)
+    // =========================================================================
+    const RUBRIC_CRITERIA = [
+      {
+        id: 'c1',
+        title: '1. Task Completion & Interaction',
+        descriptor:
+          'Completes all <strong>4 role steps</strong> within 2 minutes; responds directly to partner’s questions to keep the transaction moving without teacher prompting.',
+        coachingTip: 'Practice following all 4 role-card steps in sequence without pausing for teacher cues.'
+      },
+      {
+        id: 'c2',
+        title: '2. A2 Functional Grammar',
+        descriptor:
+          'Correctly uses at least <strong>2 A2 structures</strong>: polite requests/offers (<em>I’d like, Can/Could I have, Would you like</em>) and countable/uncountable determiners (<em>a/an, some, any, How much is...</em>).',
+        coachingTip: 'Review polite request frames ("I’d like...", "Could I have...") and some/any determiners.'
+      },
+      {
+        id: 'c3',
+        title: '3. A2 Restaurant & Food Vocabulary',
+        descriptor:
+          'Accurately uses at least <strong>5 topic-related words/phrases</strong> (food/drink items, prices/numbers, <em>menu, bill/check, please, here you are</em>) entirely in English.',
+        coachingTip: 'Reinforce restaurant transactional vocabulary (menu, bill/check, prices) and avoid L1 switches.'
+      },
+      {
+        id: 'c4',
+        title: '4. Intelligibility & Spoken Flow',
+        descriptor:
+          'Pronounces words clearly enough to be understood on the first attempt (minor L1 accent acceptable); pauses only briefly to search for basic words.',
+        coachingTip: 'Rehearse key food/drink pronunciation and chunked phrases to improve spoken flow.'
+      }
+    ];
+
+    // Application State
+    const state = {
+      scoresA: { c1: null, c2: null, c3: null, c4: null },
+      scoresB: { c1: null, c2: null, c3: null, c4: null },
+      growthNotes: { c1: '', c2: '', c3: '', c4: '' },
+      strengthNotes: { c1: '', c2: '', c3: '', c4: '' },
+      classDatabase: []
+    };
+
+    // =========================================================================
+    // 2. RENDER SINGLE-POINT RUBRIC ROWS
+    // =========================================================================
+    function renderRubric() {
+      const container = document.getElementById('rubric-criteria-list');
+      container.innerHTML = '';
+
+      RUBRIC_CRITERIA.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-200 bg-slate-50/50 p-4 sm:p-5 space-y-4';
+
+        card.innerHTML = `
+          <!-- Criterion Header & Target Standard -->
+          <div class="bg-white rounded-xl border border-slate-200 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">${item.title}</h3>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                Meets A2 Target Standard (2 pts)
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              ${item.descriptor}
+            </p>
+          </div>
+
+          <!-- Dual-Student Interactive Scoring Controls -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Student A Selector -->
+            <div class="bg-white rounded-xl border border-indigo-100 p-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-indigo-700 student-a-label">Student A (Customer)</span>
+                <span id="badge-a-${item.id}" class="text-[11px] font-semibold text-slate-400">Not scored</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${buildScoreButton('A', item.id, 1, 'Working Toward', 'amber')}
+                ${buildScoreButton('A', item.id, 2, 'Meets A2', 'emerald')}
+                ${buildScoreButton('A', item.id, 3, 'Exceeds A2', 'indigo')}
+              </div>
+            </div>
+
+            <!-- Student B Selector -->
+            <div class="bg-white rounded-xl border border-teal-100 p-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-teal-700 student-b-label">Student B (Server)</span>
+                <span id="badge-b-${item.id}" class="text-[11px] font-semibold text-slate-400">Not scored</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${buildScoreButton('B', item.id, 1, 'Working Toward', 'amber')}
+                ${buildScoreButton('B', item.id, 2, 'Meets A2', 'emerald')}
+                ${buildScoreButton('B', item.id, 3, 'Exceeds A2', 'indigo')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Single-Point Rubric Side Notes: Areas for Growth & Strengths -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-amber-700 mb-1">
+                Areas for Growth Notes (Working Toward A2)
+              </label>
+              <input
+                type="text"
+                value="${escapeHtml(state.growthNotes[item.id])}"
+                oninput="updateNote('growth', '${item.id}', this.value)"
+                placeholder="e.g., Needed prompt on step 3; said 'I want' instead of 'I'd like'..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1">
+                Strengths / Exceeds A2 Evidence Notes
+              </label>
+              <input
+                type="text"
+                value="${escapeHtml(state.strengthNotes[item.id])}"
+                oninput="updateNote('strength', '${item.id}', this.value)"
+                placeholder="e.g., Added natural follow-up questions; clear price calculation..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              />
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      updateStudentLabels();
+      recalculateScores();
+    }
+
+    function buildScoreButton(student, criterionId, points, label, color) {
+      const currentVal = student === 'A' ? state.scoresA[criterionId] : state.scoresB[criterionId];
+      const isSelected = currentVal === points;
+
+      const colorStyles = {
+        amber: isSelected
+          ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
+          : 'bg-amber-50/60 text-amber-900 border-amber-200 hover:bg-amber-100',
+        emerald: isSelected
+          ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs'
+          : 'bg-emerald-50/60 text-emerald-900 border-emerald-200 hover:bg-emerald-100',
+        indigo: isSelected
+          ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
+          : 'bg-indigo-50/60 text-indigo-900 border-indigo-200 hover:bg-indigo-100'
+      };
+
+      return `
+        <button
+          type="button"
+          onclick="setCriterionScore('${student}', '${criterionId}', ${points})"
+          class="level-btn py-2 px-1.5 rounded-lg border text-center cursor-pointer ${colorStyles[color]}"
+        >
+          <span class="block text-[11px] font-bold leading-tight">${label}</span>
+          <span class="block text-[10px] opacity-85 mt-0.5">${points} pt${points > 1 ? 's' : ''}</span>
+        </button>
+      `;
+    }
+
+    // =========================================================================
+    // 3. SCORE CALCULATION & DYNAMIC FORMATIVE FEEDBACK
+    // =========================================================================
+    function setCriterionScore(student, criterionId, points) {
+      if (student === 'A') {
+        state.scoresA[criterionId] = state.scoresA[criterionId] === points ? null : points;
+      } else {
+        state.scoresB[criterionId] = state.scoresB[criterionId] === points ? null : points;
+      }
+      renderRubric();
+    }
+
+    function updateNote(type, criterionId, value) {
+      if (type === 'growth') {
+        state.growthNotes[criterionId] = value;
+      } else {
+        state.strengthNotes[criterionId] = value;
+      }
+    }
+
+    function recalculateScores() {
+      const valsA = Object.values(state.scoresA).filter((v) => v !== null);
+      const valsB = Object.values(state.scoresB).filter((v) => v !== null);
+
+      const sumA = valsA.reduce((acc, v) => acc + v, 0);
+      const sumB = valsB.reduce((acc, v) => acc + v, 0);
+
+      const pctA = Math.round((sumA / 12) * 100);
+      const pctB = Math.round((sumB / 12) * 100);
+
+      // Update completion badge
+      const totalScored = valsA.length + valsB.length;
+      document.getElementById('completion-badge').textContent = `${totalScored} / 8 Scored`;
+
+      // Update Student A UI
+      document.getElementById('score-a-text').textContent = `${sumA} / 12 pts (${pctA}%)`;
+      document.getElementById('bar-a').style.width = `${pctA}%`;
+      document.getElementById('status-a').textContent = getMasteryLabel(valsA.length, sumA);
+
+      // Update Student B UI
+      document.getElementById('score-b-text').textContent = `${sumB} / 12 pts (${pctB}%)`;
+      document.getElementById('bar-b').style.width = `${pctB}%`;
+      document.getElementById('status-b').textContent = getMasteryLabel(valsB.length, sumB);
+
+      // Update small badges per criterion
+      RUBRIC_CRITERIA.forEach((item) => {
+        const badgeA = document.getElementById(`badge-a-${item.id}`);
+        const badgeB = document.getElementById(`badge-b-${item.id}`);
+        if (badgeA) badgeA.textContent = formatPointBadge(state.scoresA[item.id]);
+        if (badgeB) badgeB.textContent = formatPointBadge(state.scoresB[item.id]);
+      });
+
+      // Generate dynamic pedagogical coaching insight
+      updateCoachingInsight(valsA.length + valsB.length);
+    }
+
+    function formatPointBadge(val) {
+      if (val === 1) return '1 pt • Working Toward';
+      if (val === 2) return '2 pts • Meets A2';
+      if (val === 3) return '3 pts • Exceeds A2';
+      return 'Not scored';
+    }
+
+    function getMasteryLabel(count, sum) {
+      if (count === 0) return 'Select performance levels above to calculate formative status.';
+      if (count < 4) return `In progress (${count}/4 criteria scored) — Current total: ${sum} pts.`;
+      if (sum >= 10) return 'Exceeding A2 Target Standard — Ready for freer communicative tasks.';
+      if (sum >= 7) return 'Meeting A2 Target Standard — Solid transactional control with minor slips.';
+      return 'Approaching A2 Standard — Needs scaffolded practice on target frames.';
+    }
+
+    function updateCoachingInsight(totalScored) {
+      const insightEl = document.getElementById('auto-feedback-insight');
+      if (totalScored === 0) {
+        insightEl.textContent = 'Complete the rubric selections to generate targeted A2 coaching suggestions for this pair.';
+        return;
+      }
+
+      const weakCriteria = RUBRIC_CRITERIA.filter(
+        (c) => state.scoresA[c.id] === 1 || state.scoresB[c.id] === 1
+      );
+
+      if (weakCriteria.length === 0) {
+        insightEl.textContent =
+          'Both learners are meeting or exceeding A2 expectations across scored criteria. Challenge them next time by removing the Café Menu keyword prompt or adding an unexpected item substitution.';
+      } else {
+        const tips = weakCriteria.map((c) => c.coachingTip).join(' ');
+        insightEl.textContent = `Priority Focus (${weakCriteria.length} area${weakCriteria.length > 1 ? 's' : ''} working toward A2): ${tips}`;
+      }
+    }
+
+    // =========================================================================
+    // 4. TIMER, UI HELPERS & SAMPLE DATA
+    // =========================================================================
+    let timerSeconds = 120;
+    let timerInterval = null;
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const secs = String(timerSeconds % 60).padStart(2, '0');
+      const display = document.getElementById('timer-display');
+      display.textContent = `${mins}:${secs}`;
+
+      if (timerSeconds <= 15 && timerSeconds > 0) {
+        display.className = 'font-mono text-base sm:text-lg font-bold text-amber-600';
+      } else if (timerSeconds === 0) {
+        display.className = 'font-mono text-base sm:text-lg font-bold text-rose-600';
+      } else {
+        display.className = 'font-mono text-base sm:text-lg font-bold text-slate-800';
+      }
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timer-toggle-btn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Resume';
+        return;
+      }
+
+      if (timerSeconds === 0) {
+        timerSeconds = 120;
+      }
+
+      btn.textContent = 'Pause';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = 'Start';
+          showToast('Time is up! Complete your rubric observations.');
+        }
+      }, 1000);
+    }
+
+    function setTimerMode(seconds, label) {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = seconds;
+      document.getElementById('timer-label').textContent = label;
+      document.getElementById('timer-toggle-btn').textContent = 'Start';
+      updateTimerDisplay();
+    }
+
+    function toggleTaskCards() {
+      const panel = document.getElementById('task-cards-panel');
+      const btnText = document.querySelector('#toggle-cards-btn span');
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        btnText.textContent = 'Hide Role Cards & Menu';
+      } else {
+        panel.classList.add('hidden');
+        btnText.textContent = 'Show Role Cards & Menu';
+      }
+    }
+
+    function updateStudentLabels() {
+      const nameA = document.getElementById('student-a-name').value.trim() || 'Student A (Customer)';
+      const nameB = document.getElementById('student-b-name').value.trim() || 'Student B (Server)';
+
+      document.querySelectorAll('.student-a-label').forEach((el) => (el.textContent = nameA));
+      document.querySelectorAll('.student-b-label').forEach((el) => (el.textContent = nameB));
+      document.getElementById('summary-name-a').textContent = nameA;
+      document.getElementById('summary-name-b').textContent = nameB;
+    }
+
+    function loadSampleData() {
+      document.getElementById('class-section').value = 'High School English II - Group 2A';
+      document.getElementById('assessment-date').valueAsDate = new Date();
+      document.getElementById('student-a-name').value = 'Valeria Mendoza (Customer)';
+      document.getElementById('student-b-name').value = 'Diego Hernandez (Server)';
+
+      state.scoresA = { c1: 2, c2: 2, c3: 3, c4: 2 };
+      state.scoresB = { c1: 3, c2: 1, c3: 2, c4: 2 };
+
+      state.growthNotes = {
+        c1: '',
+        c2: 'Student B asked "You want dessert?" instead of "Would you like any dessert?"',
+        c3: '',
+        c4: 'Brief pause when adding total price ($6 + $2 = $8).'
+      };
+      state.strengthNotes = {
+        c1: 'Completed all 4 steps smoothly in 1m 48s without teacher prompts.',
+        c2: 'Student A accurately used "Could I have a chicken sandwich?" and "How much is it?"',
+        c3: 'Used 7 menu & polite words naturally (menu, iced tea, check, please, here you are).',
+        c4: 'Clear, intelligible pronunciation throughout the dialogue.'
+      };
+
+      document.getElementById('strengths-observed').value =
+        'Natural turn-taking and friendly greeting; Student A used polite modal requests consistently and both stayed 100% in English.';
+
+      const checkboxes = document.querySelectorAll('.priority-checkbox');
+      checkboxes.forEach((cb, idx) => {
+        cb.checked = idx === 0 || idx === 2;
+      });
+
+      renderRubric();
+      showToast('Sample classroom evaluation loaded!');
+    }
+
+    function copyReportSummary() {
+      const nameA = document.getElementById('student-a-name').value.trim() || 'Student A (Customer)';
+      const nameB = document.getElementById('student-b-name').value.trim() || 'Student B (Server)';
+      const section = document.getElementById('class-section').value.trim() || 'N/A';
+      const date = document.getElementById('assessment-date').value || 'N/A';
+      const scoreA = document.getElementById('score-a-text').textContent;
+      const scoreB = document.getElementById('score-b-text').textContent;
+      const strengths = document.getElementById('strengths-observed').value.trim() || 'None recorded';
+
+      const selectedTargets = Array.from(document.querySelectorAll('.priority-checkbox:checked'))
+        .map((cb) => `- ${cb.value}`)
+        .join('\n') || '- None selected';
+
+      const summaryText = [
+        'SINGLE-POINT RUBRIC: A2 RESTAURANT ROLEPLAY (FORMATIVE SPEAKING)',
+        `Class/Section: ${section} | Date: ${date}`,
+        `${nameA}: ${scoreA}`,
+        `${nameB}: ${scoreB}`,
+        '',
+        `Strengths Observed: ${strengths}`,
+        'Priority Targets for Next Practice:',
+        selectedTargets
+      ].join('\n');
+
+      // Reliable iFrame-safe copy using hidden textarea + execCommand
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = summaryText;
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Formative feedback summary copied to clipboard!');
+      } catch (err) {
+        showToast('Could not copy automatically. Use Print / PDF instead.');
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    // =========================================================================
+    // 5. ROBUST PRINT HANDLER & CLASS DATABASE (CSV EXPORT)
+    // =========================================================================
+    function triggerPrintReport() {
+      try {
+        window.focus();
+        const printSupported = document.execCommand('print', false, null);
+        if (!printSupported) {
+          window.print();
+        }
+      } catch (e) {
+        window.print();
+      }
+    }
+
+    function savePairToRoster() {
+      const valsA = Object.values(state.scoresA).filter((v) => v !== null);
+      const valsB = Object.values(state.scoresB).filter((v) => v !== null);
+
+      if (valsA.length === 0 && valsB.length === 0) {
+        showToast('Please score at least one student before saving to the database.');
+        return;
+      }
+
+      const section = document.getElementById('class-section').value.trim() || 'General Section';
+      const date = document.getElementById('assessment-date').value || new Date().toISOString().slice(0, 10);
+      const nameA = document.getElementById('student-a-name').value.trim() || 'Student A (Unnamed)';
+      const nameB = document.getElementById('student-b-name').value.trim() || 'Student B (Unnamed)';
+      const strengths = document.getElementById('strengths-observed').value.trim() || 'None recorded';
+
+      const selectedTargets = Array.from(document.querySelectorAll('.priority-checkbox:checked'))
+        .map((cb) => cb.value)
+        .join(' | ') || 'None selected';
+
+      const pairId = Date.now();
+
+      if (valsA.length > 0) {
+        const sumA = valsA.reduce((acc, v) => acc + v, 0);
+        const pctA = Math.round((sumA / 12) * 100);
+        state.classDatabase.push({
+          id: `${pairId}-A`,
+          date,
+          section,
+          studentName: nameA,
+          role: 'Customer (A)',
+          c1: state.scoresA.c1 ?? '-',
+          c2: state.scoresA.c2 ?? '-',
+          c3: state.scoresA.c3 ?? '-',
+          c4: state.scoresA.c4 ?? '-',
+          totalScore: `${sumA}/12 (${pctA}%)`,
+          masteryStatus: getShortMasteryStatus(sumA),
+          strengths,
+          targets: selectedTargets
+        });
+      }
+
+      if (valsB.length > 0) {
+        const sumB = valsB.reduce((acc, v) => acc + v, 0);
+        const pctB = Math.round((sumB / 12) * 100);
+        state.classDatabase.push({
+          id: `${pairId}-B`,
+          date,
+          section,
+          studentName: nameB,
+          role: 'Server (B)',
+          c1: state.scoresB.c1 ?? '-',
+          c2: state.scoresB.c2 ?? '-',
+          c3: state.scoresB.c3 ?? '-',
+          c4: state.scoresB.c4 ?? '-',
+          totalScore: `${sumB}/12 (${pctB}%)`,
+          masteryStatus: getShortMasteryStatus(sumB),
+          strengths,
+          targets: selectedTargets
+        });
+      }
+
+      renderRosterTable();
+
+      // Clear only pair-specific fields so the teacher is ready for the next pair
+      state.scoresA = { c1: null, c2: null, c3: null, c4: null };
+      state.scoresB = { c1: null, c2: null, c3: null, c4: null };
+      state.growthNotes = { c1: '', c2: '', c3: '', c4: '' };
+      state.strengthNotes = { c1: '', c2: '', c3: '', c4: '' };
+      document.getElementById('student-a-name').value = '';
+      document.getElementById('student-b-name').value = '';
+      document.getElementById('strengths-observed').value = '';
+      document.querySelectorAll('.priority-checkbox').forEach((cb) => (cb.checked = false));
+      setTimerMode(120, 'Roleplay Timer');
+      renderRubric();
+
+      showToast('Pair saved to Class Database! Form ready for next students.');
+    }
+
+    function getShortMasteryStatus(sum) {
+      if (sum >= 10) return 'Exceeds A2 Target';
+      if (sum >= 7) return 'Meets A2 Standard';
+      return 'Working Toward A2';
+    }
+
+    function renderRosterTable() {
+      const tbody = document.getElementById('roster-table-body');
+      const badge = document.getElementById('roster-count-badge');
+      badge.textContent = `${state.classDatabase.length} Student${state.classDatabase.length === 1 ? '' : 's'} Saved`;
+
+      if (state.classDatabase.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 px-4 text-center text-xs text-slate-400">
+              No students saved yet. Score a pair above and click <strong>"Save Pair to Class Database"</strong> as each group finishes.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = state.classDatabase
+        .map((row, index) => {
+          const statusColor =
+            row.masteryStatus === 'Exceeds A2 Target'
+              ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+              : row.masteryStatus === 'Meets A2 Standard'
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : 'bg-amber-50 text-amber-800 border-amber-200';
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-3.5 font-mono text-xs text-slate-400">${index + 1}</td>
+              <td class="py-3 px-3.5 font-bold text-slate-900">${escapeHtml(row.studentName)}</td>
+              <td class="py-3 px-3.5 text-xs text-slate-600">${escapeHtml(row.role)}</td>
+              <td class="py-3 px-3.5 font-mono font-bold text-slate-800">${escapeHtml(row.totalScore)}</td>
+              <td class="py-3 px-3.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${statusColor}">
+                  ${escapeHtml(row.masteryStatus)}
+                </span>
+              </td>
+              <td class="py-3 px-3.5 text-xs text-slate-600 max-w-xs truncate" title="${escapeHtml(row.targets)}">
+                ${escapeHtml(row.targets)}
+              </td>
+              <td class="py-3 px-3.5 text-right no-print">
+                <button
+                  type="button"
+                  onclick="deleteRosterRow('${row.id}')"
+                  class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2 py-1 rounded hover:bg-rose-50 cursor-pointer"
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function deleteRosterRow(id) {
+      state.classDatabase = state.classDatabase.filter((row) => row.id !== id);
+      renderRosterTable();
+      showToast('Record removed from database.');
+    }
+
+    function clearAllDatabase() {
+      if (state.classDatabase.length === 0) {
+        showToast('Database is already empty.');
+        return;
+      }
+      state.classDatabase = [];
+      renderRosterTable();
+      showToast('All saved records cleared.');
+    }
+
+    function buildGoogleDocHtml() {
+      const classSection = state.classDatabase[0]?.section || 'A2 English Class';
+      const reportDate = state.classDatabase[0]?.date || new Date().toISOString().slice(0, 10);
+
+      const rowsHtml = state.classDatabase
+        .map(
+          (row, idx) => `
+          <tr>
+            <td style="border:1px solid #cbd5e1; padding:8px; text-align:center;">${idx + 1}</td>
+            <td style="border:1px solid #cbd5e1; padding:8px;"><strong>${escapeHtml(row.studentName)}</strong><br/><span style="color:#475569; font-size:11px;">${escapeHtml(row.role)}</span></td>
+            <td style="border:1px solid #cbd5e1; padding:8px; text-align:center;">C1: ${row.c1} | C2: ${row.c2}<br/>C3: ${row.c3} | C4: ${row.c4}</td>
+            <td style="border:1px solid #cbd5e1; padding:8px; text-align:center;"><strong>${escapeHtml(row.totalScore)}</strong><br/><span style="font-size:11px;">${escapeHtml(row.masteryStatus)}</span></td>
+            <td style="border:1px solid #cbd5e1; padding:8px;"><strong>Strengths:</strong> ${escapeHtml(row.strengths)}<br/><strong>Next Target:</strong> ${escapeHtml(row.targets)}</td>
+            <td style="border:1px solid #cbd5e1; padding:8px; color:#64748b; font-style:italic;">[Add extra teacher notes here...]</td>
+          </tr>
+        `
+        )
+        .join('');
+
+      return `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+        <head><meta charset="utf-8"><title>A2 Restaurant Roleplay Report</title></head>
+        <body style="font-family: Arial, sans-serif; color: #0f172a; line-height: 1.4;">
+          <h1 style="color: #1e3a8a; margin-bottom: 4px;">A2 Restaurant Roleplay — Formative Speaking Assessment Report</h1>
+          <p style="color: #475569; margin-top: 0;"><strong>Class / Section:</strong> ${escapeHtml(classSection)} &nbsp;|&nbsp; <strong>Date:</strong> ${escapeHtml(reportDate)} &nbsp;|&nbsp; <strong>CEFR Level:</strong> A2</p>
+          <hr style="border: 0; border-top: 1px solid #cbd5e1; margin: 12px 0;" />
+          <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+            <thead>
+              <tr style="background-color: #f1f5f9;">
+                <th style="border:1px solid #cbd5e1; padding:8px;">#</th>
+                <th style="border:1px solid #cbd5e1; padding:8px; text-align:left;">Student &amp; Role</th>
+                <th style="border:1px solid #cbd5e1; padding:8px;">Criteria (1–3 pts)</th>
+                <th style="border:1px solid #cbd5e1; padding:8px;">Total &amp; Mastery</th>
+                <th style="border:1px solid #cbd5e1; padding:8px; text-align:left;">Formative Feedback</th>
+                <th style="border:1px solid #cbd5e1; padding:8px; text-align:left;">Additional Teacher Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+          <h3 style="color: #1e3a8a; margin-top: 20px;">General Class Reflections &amp; Next Lesson Plan</h3>
+          <p style="border: 1px dashed #94a3b8; padding: 12px; color: #64748b;">Write your overall class observations or follow-up activities here...</p>
+        </body>
+        </html>
+      `;
+    }
+
+    function exportRosterGoogleDoc() {
+      if (state.classDatabase.length === 0) {
+        showToast('Save at least one pair to the database before downloading.');
+        return;
+      }
+
+      const docHtml = buildGoogleDocHtml();
+      const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `A2_Restaurant_Roleplay_Report_${new Date().toISOString().slice(0, 10)}.doc`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Editable .doc file downloaded! Upload it to Google Drive to edit in Google Docs.');
+    }
+
+    function openInGoogleDocs() {
+      if (state.classDatabase.length === 0) {
+        showToast('Save at least one pair to the database first.');
+        return;
+      }
+
+      const lines = [
+        'A2 RESTAURANT ROLEPLAY — FORMATIVE SPEAKING ASSESSMENT REPORT',
+        `Date: ${new Date().toISOString().slice(0, 10)} | Total Students Evaluated: ${state.classDatabase.length}`,
+        '====================================================================',
+        ''
+      ];
+
+      state.classDatabase.forEach((row, idx) => {
+        lines.push(`${idx + 1}. ${row.studentName} — ${row.role}`);
+        lines.push(`   • Score: ${row.totalScore} (${row.masteryStatus}) | Breakdown: C1=${row.c1}, C2=${row.c2}, C3=${row.c3}, C4=${row.c4}`);
+        lines.push(`   • Strengths: ${row.strengths}`);
+        lines.push(`   • Priority Targets: ${row.targets}`);
+        lines.push(`   • Extra Teacher Notes: ___________________________________________`);
+        lines.push('');
+      });
+
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = lines.join('\n');
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Report copied! Opening Google Docs — press Ctrl+V (or Cmd+V) to paste.');
+      } catch (err) {
+        showToast('Opening Google Docs...');
+      }
+      document.body.removeChild(tempTextArea);
+
+      window.open('https://docs.google.com/document/create', '_blank', 'noopener');
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetForm() {
+      state.scoresA = { c1: null, c2: null, c3: null, c4: null };
+      state.scoresB = { c1: null, c2: null, c3: null, c4: null };
+      state.growthNotes = { c1: '', c2: '', c3: '', c4: '' };
+      state.strengthNotes = { c1: '', c2: '', c3: '', c4: '' };
+
+      document.getElementById('class-section').value = '';
+      document.getElementById('student-a-name').value = '';
+      document.getElementById('student-b-name').value = '';
+      document.getElementById('strengths-observed').value = '';
+      document.querySelectorAll('.priority-checkbox').forEach((cb) => (cb.checked = false));
+
+      setTimerMode(120, 'Roleplay Timer');
+      renderRubric();
+      closeResetModal();
+      showToast('Assessment form cleared.');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      toast.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Initialize App on Window Load
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('assessment-date').valueAsDate = new Date();
+      renderRubric();
+    });
+  </script>
+</body>
+</html>
